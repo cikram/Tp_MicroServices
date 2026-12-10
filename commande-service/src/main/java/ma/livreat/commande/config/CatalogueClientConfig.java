@@ -1,5 +1,6 @@
 package ma.livreat.commande.config;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +18,8 @@ public class CatalogueClientConfig {
     public RestClient catalogueRestClient(
             @Value("${livreat.catalogue.base-url}") String baseUrl,
             @Value("${livreat.catalogue.connect-timeout-ms}") long connectTimeoutMs,
-            @Value("${livreat.catalogue.read-timeout-ms}") long readTimeoutMs) {
+            @Value("${livreat.catalogue.read-timeout-ms}") long readTimeoutMs,
+            ObservationRegistry observationRegistry) {
 
         // Sans délai maximal, un Catalogue lent bloquerait les threads de Commande
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -27,6 +29,8 @@ public class CatalogueClientConfig {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .requestFactory(factory)
+                // TP5 : mesure les appels et transmet l'en-tête traceparent
+                .observationRegistry(observationRegistry)
                 .build();
     }
 }

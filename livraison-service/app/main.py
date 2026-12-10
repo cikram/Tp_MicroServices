@@ -13,8 +13,11 @@ from app.consumer import run_consumer
 from app.estimation import estimate
 from app.schemas import DeliveryResponse, EstimationRequest, EstimationResponse
 from app.store import DeliveryStore
+from app.telemetry import setup_telemetry
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
+
+log = logging.getLogger("livraison.api")
 
 # Partie 5 : passer à True pour que le service consomme le topic « commandes.creees »
 KAFKA_ENABLED = True
@@ -45,6 +48,9 @@ app.include_router(admin.router)
 Instrumentator(excluded_handlers=["/metrics", "/health", "/admin/.*"]).instrument(app).expose(
     app, include_in_schema=False)
 
+# TP5 : traces OpenTelemetry (envoyées à Jaeger) et identifiant de trace dans les logs
+setup_telemetry(app)
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -74,6 +80,7 @@ def health() -> dict:
 def create_estimation(request: EstimationRequest) -> EstimationResponse:
     admin.simulate_latency()
     minutes, fee = estimate(request.delivery_address, request.item_count)
+    log.info("Estimation : adresse '%s', %s article(s), %s min", request.delivery_address, request.item_count, minutes)
     return EstimationResponse(estimated_minutes=minutes, delivery_fee=fee)
 
 

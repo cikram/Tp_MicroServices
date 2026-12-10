@@ -6,3 +6,7 @@ uvicorn[standard]>=0.30
 aiokafka>=0.12
 # TP5 : métriques Prometheus (GET /metrics)
 prometheus-fastapi-instrumentator>=7.0
+# TP5 : traces OpenTelemetry vers Jaeger
+opentelemetry-sdk>=1.27
+opentelemetry-exporter-otlp-proto-http>=1.27
+opentelemetry-instrumentation-fastapi>=0.48b0
