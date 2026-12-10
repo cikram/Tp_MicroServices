@@ -4,3 +4,5 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 # Client Kafka asynchrone (partie 5)
 aiokafka>=0.12
+# TP5 : métriques Prometheus (GET /metrics)
+prometheus-fastapi-instrumentator>=7.0

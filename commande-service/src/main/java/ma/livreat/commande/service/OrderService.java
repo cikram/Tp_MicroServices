@@ -1,5 +1,7 @@
 package ma.livreat.commande.service;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import ma.livreat.commande.client.CatalogueClient;
 import ma.livreat.commande.client.CatalogueDish;
 import ma.livreat.commande.client.LivraisonClient;
@@ -30,16 +32,22 @@ public class OrderService {
     private final CatalogueClient catalogueClient;
     private final OrderEventPublisher eventPublisher;
     private final LivraisonClient livraisonClient;
+    // TP5 : métrique métier, nombre de commandes créées
+    private final Counter ordersCreated;
 
     // Mémoire de l'idempotence : clé Idempotency-Key -> identifiant de la commande créée
     private final ConcurrentHashMap<String, Long> processedKeys = new ConcurrentHashMap<>();
 
     public OrderService(OrderRepository orderRepository, CatalogueClient catalogueClient,
-                        OrderEventPublisher eventPublisher, LivraisonClient livraisonClient) {
+                        OrderEventPublisher eventPublisher, LivraisonClient livraisonClient,
+                        MeterRegistry meterRegistry) {
         this.orderRepository = orderRepository;
         this.catalogueClient = catalogueClient;
         this.eventPublisher = eventPublisher;
         this.livraisonClient = livraisonClient;
+        this.ordersCreated = Counter.builder("livreat.orders.created")
+                .description("Commandes créées")
+                .register(meterRegistry);
     }
 
     public List<OrderResponse> findAll(OrderStatus status) {
@@ -74,6 +82,7 @@ public class OrderService {
                 .ifPresent(e -> order.setDeliveryEstimate(e.estimatedMinutes(), e.deliveryFee()));
 
         Order saved = orderRepository.save(order);
+        ordersCreated.increment();
         eventPublisher.publish(OrderCreatedEvent.of(saved));
         OrderResponse created = OrderResponse.from(saved);
 

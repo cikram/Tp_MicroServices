@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app import admin
 from app.consumer import run_consumer
@@ -39,6 +40,10 @@ app = FastAPI(title="LivrEat - service Livraison", version="0.1.0", lifespan=lif
 
 # TP5 : interface d'administration (latence artificielle)
 app.include_router(admin.router)
+
+# TP5 : métriques Prometheus sur GET /metrics (les routes d'administration ne sont pas mesurées)
+Instrumentator(excluded_handlers=["/metrics", "/health", "/admin/.*"]).instrument(app).expose(
+    app, include_in_schema=False)
 
 
 @app.exception_handler(RequestValidationError)

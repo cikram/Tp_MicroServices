@@ -505,7 +505,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(livreat_orders_created_total[1m]))",
+          "expr": "sum(increase(livreat_orders_created_total[1m])) or sum(increase(livreat_orders_total[1m]))",
           "legendFormat": "commandes créées"
         },
         {
