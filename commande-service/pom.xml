@@ -46,6 +46,12 @@
             <version>3.0.3</version>
         </dependency>
 
+        <!-- TP5 : santé du service (Actuator) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- TP5 : tests (test de contrat avec Livraison) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

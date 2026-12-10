@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app import admin
 from app.consumer import run_consumer
 from app.estimation import estimate
 from app.schemas import DeliveryResponse, EstimationRequest, EstimationResponse
@@ -36,6 +37,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="LivrEat - service Livraison", version="0.1.0", lifespan=lifespan)
 
+# TP5 : interface d'administration (latence artificielle)
+app.include_router(admin.router)
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -63,6 +67,7 @@ def health() -> dict:
 # Partie 3 : estimation de livraison
 @app.post("/api/v1/estimations", response_model=EstimationResponse)
 def create_estimation(request: EstimationRequest) -> EstimationResponse:
+    admin.simulate_latency()
     minutes, fee = estimate(request.delivery_address, request.item_count)
     return EstimationResponse(estimated_minutes=minutes, delivery_fee=fee)
 
