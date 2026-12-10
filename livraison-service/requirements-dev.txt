@@ -1,0 +1,4 @@
+-r requirements.txt
+# Tests : pytest, et httpx pour le TestClient de FastAPI
+pytest>=8
+httpx>=0.27

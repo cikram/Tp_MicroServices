@@ -1,0 +1,15 @@
+{
+  "contrat": "livraison-estimation",
+  "version": 1,
+  "consommateur": "commande-service",
+  "fournisseur": "livraison-service",
+  "requete": {
+    "methode": "POST",
+    "chemin": "/api/v1/estimations",
+    "corps": { "deliveryAddress": "12 avenue Mohammed V, Rabat", "itemCount": 3 }
+  },
+  "reponse": {
+    "statut": 200,
+    "corps": { "estimatedMinutes": 31, "deliveryFee": 10 }
+  }
+}

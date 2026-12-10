@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: livreat
+    folder: LivrEat
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

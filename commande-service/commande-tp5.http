@@ -1,0 +1,55 @@
+### LivrEat - TP5 : qualité, administration et observabilité
+### Services : Catalogue (8081), Commande (8082), Livraison (8083). Docker : Kafka, Prometheus (9090), Grafana (3000), Jaeger (16686).
+
+### 1. Valider une commande -> 201 (avec estimation si Livraison répond)
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 2 }, { "dishId": 2, "quantity": 1 } ]
+}
+
+### --------------------------------------------------------------------------
+### Partie 1 : documentation
+### 2. Le contrat OpenAPI de Commande (JSON), généré à partir du code
+GET http://localhost:8082/v3/api-docs
+
+### 3. Le contrat OpenAPI de Livraison (JSON), généré par FastAPI
+GET http://localhost:8083/openapi.json
+
+### 4. Donnée invalide sur Livraison -> 422 au format application/problem+json
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "deliveryAddress": "12 avenue Mohammed V, Rabat", "itemCount": 0 }
+
+### --------------------------------------------------------------------------
+### Partie 2 : administration
+### 5. Santé de Commande, puis sondes liveness et readiness
+GET http://localhost:8082/actuator/health
+
+###
+GET http://localhost:8082/actuator/health/liveness
+
+###
+GET http://localhost:8082/actuator/health/readiness
+
+### 6. Ajouter 800 ms de latence à Livraison -> 200
+PUT http://localhost:8083/admin/latence/800
+
+### 7. Ajouter 1500 ms (plus que le délai de 1 s de Commande) -> 200
+PUT http://localhost:8083/admin/latence/1500
+
+### 8. Remettre Livraison à la normale -> 200
+PUT http://localhost:8083/admin/latence/0
+
+### --------------------------------------------------------------------------
+### Partie 3 : observabilité
+### 9. Métriques de Commande au format Prometheus
+GET http://localhost:8082/actuator/prometheus
+
+### 10. Métriques de Livraison au format Prometheus
+GET http://localhost:8083/metrics
