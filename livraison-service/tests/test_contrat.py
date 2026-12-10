@@ -22,6 +22,11 @@ def client():
 
 
 def test_livraison_respecte_le_contrat_estimation(client):
-    # À COMPLÉTER : envoyer au chemin CONTRAT["requete"]["chemin"] le corps CONTRAT["requete"]["corps"],
-    # puis vérifier le code de réponse et le corps attendus dans CONTRAT["reponse"]
-    pass
+    # Rejoue la requête décrite dans le contrat partagé avec Commande
+    chemin = CONTRAT["requete"]["chemin"]
+    corps = CONTRAT["requete"]["corps"]
+    reponse = client.post(chemin, json=corps)
+
+    # La réponse doit être exactement celle que Commande attend
+    assert reponse.status_code == CONTRAT["reponse"]["statut"]
+    assert reponse.json() == CONTRAT["reponse"]["corps"]

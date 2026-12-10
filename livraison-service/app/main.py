@@ -3,7 +3,9 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app.consumer import run_consumer
 from app.estimation import estimate
@@ -33,6 +35,24 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LivrEat - service Livraison", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Erreurs de validation au format Problem Details (RFC 9457), comme celles de Commande."""
+    errors = {str(error["loc"][-1]): error["msg"] for error in exc.errors()}
+    return JSONResponse(
+        status_code=422,
+        media_type="application/problem+json",
+        content={
+            "type": "about:blank",
+            "title": "Unprocessable Content",
+            "status": 422,
+            "detail": "La requête contient des données invalides",
+            "instance": request.url.path,
+            "errors": errors,
+        },
+    )
 
 
 @app.get("/health")

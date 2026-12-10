@@ -1,5 +1,7 @@
 package ma.livreat.commande.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import ma.livreat.commande.dto.OrderRequest;
 import ma.livreat.commande.dto.OrderResponse;
@@ -48,6 +50,11 @@ public class OrderController {
 
     // POST /api/v1/orders -> 201 + Location, ou 400
     // L'en-tête Idempotency-Key est facultatif : avec la même clé, une seule commande est créée.
+    @Operation(summary = "Valide une nouvelle commande, en vérifiant chaque plat auprès du Catalogue")
+    @ApiResponse(responseCode = "201", description = "Commande créée, avec l'estimation de livraison si Livraison répond")
+    @ApiResponse(responseCode = "400", description = "Requête invalide : champ manquant ou mal formé")
+    @ApiResponse(responseCode = "422", description = "Plat inexistant dans ce restaurant, ou indisponible")
+    @ApiResponse(responseCode = "503", description = "Catalogue indisponible : la commande ne peut pas être vérifiée")
     @PostMapping
     public ResponseEntity<OrderResponse> create(
             @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
