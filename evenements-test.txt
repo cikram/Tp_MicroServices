@@ -1,0 +1,5 @@
+# Ligne à coller dans kafka-console-producer (une ligne = un message), à envoyer DEUX fois, telle quelle :
+# docker exec -it kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 \
+#     --topic commandes.creees
+
+{"messageId":"m-001","orderId":50,"restaurantId":1,"customerName":"Test Doublon","total":100.00}

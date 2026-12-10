@@ -1,0 +1,6 @@
+# Framework web et validation (Pydantic est installé avec FastAPI)
+fastapi>=0.115
+# Serveur ASGI qui exécute l'application
+uvicorn[standard]>=0.30
+# Client Kafka asynchrone (partie 5)
+aiokafka>=0.12

@@ -1,0 +1,198 @@
+### LivrEat - service Commande (port 8082)
+### À exécuter dans l'ordre avec le client HTTP d'IntelliJ (icône ▶ dans la marge)
+
+### 1. Valider une commande -> 201 Created, statut VALIDATED, prix lus dans le Catalogue (total = 245.00)
+# ANCIENNE VERSION (le client envoyait le prix) :
+# POST http://localhost:8082/api/v1/orders
+# Content-Type: application/json
+#
+# {
+#   "restaurantId": 1,
+#   "customerName": "Salma Bennani",
+#   "deliveryAddress": "12 avenue Mohammed V, Rabat",
+#   "lines": [
+#     { "dishId": 1, "quantity": 2, "unitPrice": 75.00 },
+#     { "dishId": 2, "quantity": 1, "unitPrice": 95.00 }
+#   ]
+# }
+# NOUVELLE VERSION (plus de unitPrice) :
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [
+    { "dishId": 1, "quantity": 2 },
+    { "dishId": 2, "quantity": 1 }
+  ]
+}
+
+### 2. Consulter la commande -> 200 (total = 245.00)
+GET http://localhost:8082/api/v1/orders/1
+
+### 3. Commande sans ligne -> 400
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": []
+}
+
+### 4. Ligne avec une quantité nulle -> 400 (erreur sur lines[0].quantity)
+# ANCIENNE VERSION :
+# POST http://localhost:8082/api/v1/orders
+# Content-Type: application/json
+#
+# {
+#   "restaurantId": 1,
+#   "customerName": "Salma Bennani",
+#   "deliveryAddress": "12 avenue Mohammed V, Rabat",
+#   "lines": [ { "dishId": 1, "quantity": 0, "unitPrice": 75.00 } ]
+# }
+# NOUVELLE VERSION :
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 0 } ]
+}
+
+### 5. Le restaurant accepte la commande -> 200, statut ACCEPTED
+PUT http://localhost:8082/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "ACCEPTED" }
+
+### 6. Renvoyer la même requête (retry) -> 200, rien ne change : PUT est idempotent
+PUT http://localhost:8082/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "ACCEPTED" }
+
+### 7. Sauter une étape : livrer directement -> 409 Conflict
+PUT http://localhost:8082/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "DELIVERED" }
+
+### 8. Statut inconnu -> 400
+PUT http://localhost:8082/api/v1/orders/1/status
+Content-Type: application/json
+
+{ "status": "EN_ROUTE" }
+
+### 9. Lister les commandes acceptées -> 200
+GET http://localhost:8082/api/v1/orders?status=ACCEPTED
+
+### 10. Commande inexistante -> 404
+GET http://localhost:8082/api/v1/orders/42
+
+### 11. Filtre de statut inconnu -> 400 (paramètre invalide)
+GET http://localhost:8082/api/v1/orders?status=EN_ROUTE
+
+### 12. Plat inexistant -> 422
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 99, "quantity": 1 } ]
+}
+
+### 13. Plat indisponible (plat 3, la pastilla) -> 422
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 3, "quantity": 1 } ]
+}
+
+### 14. Plat d'un autre restaurant (plat 4 commandé au restaurant 1) -> 422
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 4, "quantity": 1 } ]
+}
+
+### 15. Prix fixé par le client -> 201, unitPrice ignoré, total = 75.00
+# ANCIENNE VERSION (avant le TP : total = 1.00) :
+# ### Commande au prix fixé par le client -> 201, total = 1.00
+# POST http://localhost:8082/api/v1/orders
+# Content-Type: application/json
+#
+# { "restaurantId": 1, "customerName": "Client malin",
+#   "deliveryAddress": "1 rue de la Paix, Rabat",
+#   "lines": [ { "dishId": 1, "quantity": 1, "unitPrice": 1.00 } ] }
+# NOUVELLE VERSION (même corps, mais le résultat attendu change) :
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{ "restaurantId": 1, "customerName": "Client malin",
+  "deliveryAddress": "1 rue de la Paix, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 1, "unitPrice": 1.00 } ] }
+
+
+
+### 16. Idempotence : 1er envoi -> 201, commande créée
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: abc-123
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 1 } ]
+}
+
+### 17. Même clé, renvoyée -> 201, MÊME id, pas de nouvel appel au Catalogue
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: abc-123
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 1 } ]
+}
+
+### 18. Autre clé -> 201, NOUVELLE commande (id différent)
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: xyz-789
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 1 } ]
+}
+
+### 19. Sans en-tête -> 201, nouvelle commande (comportement habituel)
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [ { "dishId": 1, "quantity": 1 } ]
+}

@@ -1,0 +1,8 @@
+# TP4 - lignes a coller dans kafka-console-producer (une ligne = un message)
+# docker exec -it kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic commandes.creees
+# 1) m-101 : a envoyer DEUX fois, telle quelle
+{"messageId":"m-101","orderId":60,"restaurantId":1,"customerName":"Test Doublon","deliveryAddress":"8 boulevard Zerktouni, Casablanca","total":100.00}
+# 2) ligne illisible (pas du JSON)
+pas du json
+# 3) m-102 : ancien format, sans adresse
+{"messageId":"m-102","orderId":61,"restaurantId":1,"customerName":"Ancien Format","total":50.00}

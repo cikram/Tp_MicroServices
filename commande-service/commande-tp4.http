@@ -1,0 +1,29 @@
+### TP4 - Commande appelle Livraison (Commande 8082, Catalogue 8081, Livraison 8083, Kafka 9092)
+
+### 1. Valider une commande (3 articles a Rabat) -> 201, estimatedMinutes 31, deliveryFee 10
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [
+    { "dishId": 1, "quantity": 2 },
+    { "dishId": 2, "quantity": 1 }
+  ]
+}
+
+### 2. Livraison arretee (Ctrl+C) puis meme requete -> 201 en moins d'une seconde, estimatedMinutes et deliveryFee a null
+POST http://localhost:8082/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Salma Bennani",
+  "deliveryAddress": "12 avenue Mohammed V, Rabat",
+  "lines": [
+    { "dishId": 1, "quantity": 2 },
+    { "dishId": 2, "quantity": 1 }
+  ]
+}

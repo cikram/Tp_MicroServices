@@ -1,0 +1,141 @@
+#################################################################
+# CATALOGUE SERVICE - tests de l'API (port 8081)
+# Ordre : 1 Restaurants -> 2 Plats -> 3 PUT -> 4 DELETE
+# Les données sont en mémoire : après un redémarrage, repartir
+# du début (les ids recommencent à 1).
+#################################################################
+
+
+#################################################################
+# 1. RESTAURANTS
+#################################################################
+
+### 1.1 Créer un restaurant (id 1) -> 201 + Location
+POST http://localhost:8081/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "Dar Tajine", "city": "Rabat", "cuisine": "marocaine" }
+
+### 1.2 Créer un second restaurant (id 2) -> 201
+POST http://localhost:8081/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "Pizza Roma", "city": "Casablanca", "cuisine": "italienne" }
+
+### 1.3 Lister tous les restaurants -> 200
+GET http://localhost:8081/api/v1/restaurants
+
+### 1.4 Lister les restaurants de Rabat -> 200
+GET http://localhost:8081/api/v1/restaurants?city=Rabat
+
+### 1.5 Consulter le restaurant 1 -> 200
+GET http://localhost:8081/api/v1/restaurants/1
+
+### 1.6 Restaurant inexistant -> 404
+GET http://localhost:8081/api/v1/restaurants/42
+
+### 1.7 Restaurant sans nom -> 400 (errors.name)
+POST http://localhost:8081/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "", "city": "Rabat", "cuisine": "marocaine" }
+
+### 1.8 Plusieurs champs invalides -> 400 (errors.name et errors.city)
+POST http://localhost:8081/api/v1/restaurants
+Content-Type: application/json
+
+{ "name": "", "city": "", "cuisine": "marocaine" }
+
+
+#################################################################
+# 2. PLATS (création et consultation)
+#################################################################
+
+### 2.1 Ajouter un plat au restaurant 1 (id 1) -> 201 + Location
+POST http://localhost:8081/api/v1/restaurants/1/dishes
+Content-Type: application/json
+
+{ "name": "Tajine poulet", "price": 49.90, "available": true }
+
+### 2.2 Plat au prix négatif -> 400 (errors.price)
+POST http://localhost:8081/api/v1/restaurants/1/dishes
+Content-Type: application/json
+
+{ "name": "Couscous", "price": -10, "available": true }
+
+### 2.3 Lister les plats du restaurant 1 -> 200
+GET http://localhost:8081/api/v1/restaurants/1/dishes
+
+### 2.4 Lister les plats du restaurant 2 (aucun plat) -> 200 avec []
+GET http://localhost:8081/api/v1/restaurants/2/dishes
+
+### 2.5 Plats d'un restaurant inexistant -> 404
+GET http://localhost:8081/api/v1/restaurants/99/dishes
+
+### 2.6 Consulter le plat 1 du restaurant 1 -> 200
+GET http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### 2.7 Plat qui n'appartient pas au restaurant -> 404
+GET http://localhost:8081/api/v1/restaurants/2/dishes/1
+
+### 2.8 Plat inexistant dans un restaurant existant -> 404
+GET http://localhost:8081/api/v1/restaurants/1/dishes/99
+
+
+#################################################################
+# 3. PUT : remplacer un plat
+#################################################################
+
+### 3.1 Remplacer le plat 1 -> 200 (id reste 1)
+PUT http://localhost:8081/api/v1/restaurants/1/dishes/1
+Content-Type: application/json
+
+{ "name": "Tajine agneau", "price": 65.00, "available": false }
+
+### 3.2 Vérifier le remplacement -> 200 (nouvelles valeurs)
+GET http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### 3.3 Remplacer avec un prix négatif -> 400
+PUT http://localhost:8081/api/v1/restaurants/1/dishes/1
+Content-Type: application/json
+
+{ "name": "Tajine agneau", "price": -5, "available": true }
+
+### 3.4 Remplacer un plat inexistant -> 404 (le PUT ne crée pas)
+PUT http://localhost:8081/api/v1/restaurants/1/dishes/99
+Content-Type: application/json
+
+{ "name": "Fantôme", "price": 10, "available": true }
+
+### 3.5 Remplacer via le mauvais restaurant -> 404
+PUT http://localhost:8081/api/v1/restaurants/2/dishes/1
+Content-Type: application/json
+
+{ "name": "Intrus", "price": 10, "available": true }
+
+
+#################################################################
+# 4. DELETE : supprimer un plat
+#################################################################
+
+### 4.1 Supprimer le plat 1 -> 204 (sans corps)
+DELETE http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### 4.2 Supprimer à nouveau -> 404
+DELETE http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### 4.3 Consulter le plat supprimé -> 404
+GET http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### 4.4 Supprimer dans un restaurant inexistant -> 404
+DELETE http://localhost:8081/api/v1/restaurants/99/dishes/1
+
+
+### Demo - plat 1, Tajine disponible -> 200
+GET http://localhost:8081/api/v1/restaurants/1/dishes/1
+
+### Demo - plat 3, Pastilla indisponible -> 200, available false
+GET http://localhost:8081/api/v1/restaurants/1/dishes/3
+
+### Demo - plat 4 via le mauvais restaurant -> 404
+GET http://localhost:8081/api/v1/restaurants/1/dishes/4

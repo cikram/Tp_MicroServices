@@ -1,0 +1,7 @@
+# Kafka en local : un nœud unique qui joue à la fois le rôle de broker et de contrôleur (mode KRaft)
+services:
+  kafka:
+    image: apache/kafka:4.2.0
+    container_name: kafka
+    ports:
+      - "9092:9092"

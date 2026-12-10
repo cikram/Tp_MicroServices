@@ -1,0 +1,38 @@
+### LivrEat - service Livraison (Python / FastAPI, port 8083)
+### Démarrez le service avec : uvicorn app.main:app --port 8083 --reload
+
+### 1. État du service -> 200
+GET http://localhost:8083/health
+
+### 2. Estimation valide (3 articles à Rabat : 10 + 2 x 3 + 15 = 31 minutes, 10 DH) -> 200
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "deliveryAddress": "12 avenue Mohammed V, Rabat", "itemCount": 3 }
+
+### 3. Même requête pour Casablanca (2 articles : 10 + 2 x 2 + 35 = 49 minutes, 15 DH) -> 200
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "deliveryAddress": "8 boulevard Zerktouni, Casablanca", "itemCount": 2 }
+
+### 4. Zéro article -> 422
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "deliveryAddress": "12 avenue Mohammed V, Rabat", "itemCount": 0 }
+
+### 5. Champ obligatoire manquant -> 422
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "itemCount": 2 }
+
+### 6. Champ inconnu en plus -> 200 (ignoré)
+POST http://localhost:8083/api/v1/estimations
+Content-Type: application/json
+
+{ "deliveryAddress": "12 avenue Mohammed V, Rabat", "itemCount": 1, "couponCode": "X" }
+
+### 7. Livraison planifiée par l'événement Kafka (partie 5) -> 200, ou 404 si aucune
+GET http://localhost:8083/api/v1/livraisons/1
